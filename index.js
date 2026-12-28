@@ -3,7 +3,10 @@ import fs from "fs/promises";
 const PORT = 3000;
 let tasks = [];
 let currId = 1;
-
+function sendJson(res, status, data) {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(data));
+}
 async function readBody(req) {
   let body = "";
   for await (const chunks of req) {
@@ -26,6 +29,32 @@ const server = http.createServer(async (req, res) => {
     const task = { id: currId++, title: String(title.trim()), done: false };
     tasks.push(task);
     res.end(JSON.stringify(task));
+    return;
+  }
+  const doneMatch = req.url?.match(/^\/tasks\/(\d+)\/done$/);
+  if (doneMatch && req.method === "POST") {
+    const id = Number(doneMatch[1]);
+    const task = tasks.find((t) => t.id === id);
+    if (!task) {
+      sendJson(res, 404, { error: "not found" });
+      return;
+    }
+    task.done = true;
+    sendJson(res, 200, task);
+    return;
+  }
+
+  const delMatch = req.url?.match(/^\/tasks\/(\d+)$/);
+  if (delMatch && req.method === "DELETE") {
+    const id = Number(delMatch[1]);
+    const before = tasks.length;
+    tasks = tasks.filter((t) => t.id !== id);
+    if (tasks.length === before) {
+      sendJson(res, 404, { error: "not found" });
+      return;
+    }
+    res.writeHead(204);
+    res.end();
     return;
   }
 
