@@ -1,86 +1,141 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Task Manager</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
-    form { display: flex; gap: 8px; margin-bottom: 20px; }
-    input { flex: 1; padding: 8px; font-size: 16px; }
-    button { padding: 8px 12px; cursor: pointer; }
-    ul { list-style: none; padding: 0; }
-    li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
-    .title { flex: 1; }
-    .done { text-decoration: line-through; color: gray; }
-  </style>
-</head>
-<body>
-  <h1>Task Manager</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Manager</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      input {
+        flex: 1;
+        padding: 8px;
+        font-size: 16px;
+      }
+      button {
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .title {
+        flex: 1;
+      }
+      .done {
+        text-decoration: line-through;
+        color: gray;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Task Manager</h1>
 
-  <form id="task-form">
-    <input id="task-input" type="text" placeholder="Enter a task..." required />
-    <button type="submit">Add</button>
-  </form>
+    <form id="task-form">
+      <input
+        id="task-input"
+        type="text"
+        placeholder="Enter a task..."
+        required
+      />
+      <button type="submit">Add</button>
+    </form>
 
-  <ul id="task-list"></ul>
+    <ul id="task-list"></ul>
 
-  <script>
-    const form = document.getElementById("task-form");
-    const input = document.getElementById("task-input");
-    const list = document.getElementById("task-list");
+    <script>
+      const form = document.getElementById("task-form");
+      const input = document.getElementById("task-input");
+      const list = document.getElementById("task-list");
 
-    async function loadTasks() {
-      const res = await fetch("/tasks");
-      const tasks = await res.json();
+      async function loadTasks() {
+        const res = await fetch("/tasks");
+        const tasks = await res.json();
 
-      list.innerHTML = "";
-      for (const task of tasks) {
-        const li = document.createElement("li");
+        list.innerHTML = "";
+        for (const task of tasks) {
+          const li = document.createElement("li");
 
-        const span = document.createElement("span");
-        span.className = task.done ? "title done" : "title";
-        span.textContent = task.title;
-        li.appendChild(span);
+          const span = document.createElement("span");
+          span.className = task.done ? "title done" : "title";
+          span.textContent = task.title;
+          li.appendChild(span);
 
-        if (!task.done) {
-          const doneBtn = document.createElement("button");
-          doneBtn.textContent = "Done";
-          doneBtn.onclick = async () => {
-            await fetch(`/tasks/${task.id}/done`, { method: "POST" });
+          if (!task.done) {
+            const doneBtn = document.createElement("button");
+            doneBtn.textContent = "Done";
+            doneBtn.onclick = async () => {
+              await fetch(`/tasks/${task.id}/done`, { method: "POST" });
+              loadTasks();
+            };
+            li.appendChild(doneBtn);
+          }
+          const editBtn = document.createElement("button");
+          editBtn.textContent = "Edit";
+
+          editBtn.onclick = async () => {
+            const newTitle = prompt("Edit task:", task.title);
+
+            if (!newTitle || !newTitle.trim()) return;
+
+            await fetch(`/tasks/${task.id}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ title: newTitle.trim() }),
+            });
+
             loadTasks();
           };
-          li.appendChild(doneBtn);
+
+          li.appendChild(editBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "Delete";
+          delBtn.onclick = async () => {
+            await fetch(`/tasks/${task.id}`, { method: "DELETE" });
+            loadTasks();
+          };
+          li.appendChild(delBtn);
+
+          list.appendChild(li);
         }
-
-        const delBtn = document.createElement("button");
-        delBtn.textContent = "Delete";
-        delBtn.onclick = async () => {
-          await fetch(`/tasks/${task.id}`, { method: "DELETE" });
-          loadTasks();
-        };
-        li.appendChild(delBtn);
-
-        list.appendChild(li);
       }
-    }
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = input.value.trim();
-      if (!title) return;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = input.value.trim();
+        if (!title) return;
 
-      await fetch("/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title }),
+        await fetch("/tasks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title }),
+        });
+
+        input.value = "";
+        loadTasks();
       });
 
-      input.value = "";
       loadTasks();
-    });
-
-    loadTasks();
-  </script>
-</body>
+    </script>
+  </body>
 </html>

@@ -32,11 +32,17 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   const doneMatch = req.url?.match(/^\/tasks\/(\d+)\/done$/);
+
   if (doneMatch && req.method === "POST") {
+
     const id = Number(doneMatch[1]);
+
     const task = tasks.find((t) => t.id === id);
+
     if (!task) {
+
       sendJson(res, 404, { error: "not found" });
+
       return;
     }
     task.done = true;
@@ -45,16 +51,41 @@ const server = http.createServer(async (req, res) => {
   }
 
   const delMatch = req.url?.match(/^\/tasks\/(\d+)$/);
+
   if (delMatch && req.method === "DELETE") {
     const id = Number(delMatch[1]);
+
     const before = tasks.length;
+
     tasks = tasks.filter((t) => t.id !== id);
+
     if (tasks.length === before) {
+
       sendJson(res, 404, { error: "not found" });
+
       return;
     }
     res.writeHead(204);
     res.end();
+    return;
+  }
+
+  const updateReq = req.url?.match(/^\/tasks\/(\d+)$/);
+
+  if (updateReq && req.method === "PUT") {
+    const id = Number(updateReq[1]);
+
+    const task = tasks.find((t) => t.id === id);
+
+    if (!task) {
+      sendJson(res, 404, { error: "Task not found" });
+      return;
+    }
+
+    const body = JSON.parse(await readBody(req));
+
+    task.title = body.title;
+    sendJson(res, 200, task);
     return;
   }
 
