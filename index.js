@@ -17,35 +17,45 @@ async function readBody(req) {
 const server = http.createServer(async (req, res) => {
   if (req.url === "/" && req.method === "GET") {
     const html = await fs.readFile("index.html", "utf-8");
+
+    res.writeHead(200, { "content-type": "text/html" });
+
     res.end(html);
     return;
   } else if (req.url === "/tasks" && req.method === "GET") {
-    res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify(tasks));
+    sendJson(res, 200, tasks);
+
     return;
   } else if (req.url === "/tasks" && req.method === "POST") {
-    res.writeHead(201, { "content-type": "application/json" });
-    const { title } = JSON.parse(await readBody(req));
-    const task = { id: currId++, title: String(title.trim()), done: false };
-    tasks.push(task);
-    res.end(JSON.stringify(task));
+    try {
+      const { title } = JSON.parse(await readBody(req));
+      if (!title || !String(title).trim()) {
+        sendJson(res, 400, { error: "Title is required" });
+        return;
+      }
+      const task = { id: currId++, title: String(title.trim()), done: false };
+
+      tasks.push(task);
+
+      sendJson(res, 201, task);
+    } catch {
+      sendJson(res, 400, { error: "invalid JSON" });
+    }
     return;
   }
   const doneMatch = req.url?.match(/^\/tasks\/(\d+)\/done$/);
 
   if (doneMatch && req.method === "POST") {
-
     const id = Number(doneMatch[1]);
 
     const task = tasks.find((t) => t.id === id);
 
     if (!task) {
-
       sendJson(res, 404, { error: "not found" });
-
       return;
     }
     task.done = true;
+
     sendJson(res, 200, task);
     return;
   }
@@ -60,7 +70,6 @@ const server = http.createServer(async (req, res) => {
     tasks = tasks.filter((t) => t.id !== id);
 
     if (tasks.length === before) {
-
       sendJson(res, 404, { error: "not found" });
 
       return;
@@ -73,24 +82,32 @@ const server = http.createServer(async (req, res) => {
   const updateReq = req.url?.match(/^\/tasks\/(\d+)$/);
 
   if (updateReq && req.method === "PUT") {
-    const id = Number(updateReq[1]);
+    try {
+      const id = Number(updateReq[1]);
 
-    const task = tasks.find((t) => t.id === id);
+      const task = tasks.find((t) => t.id === id);
 
-    if (!task) {
-      sendJson(res, 404, { error: "Task not found" });
-      return;
+      if (!task) {
+        sendJson(res, 404, { error: "Task not found" });
+        return;
+      }
+
+      const body = JSON.parse(await readBody(req));
+      if (!body.title || !String(body.title).trim()) {
+        sendJson(res, 400, { error: "Title is required" });
+        return;
+      }
+      task.title = String(body.title).trim();
+
+      sendJson(res, 200, task);
+    } catch {
+      sendJson(res, 400, { error: "invalid json" });
     }
-
-    const body = JSON.parse(await readBody(req));
-
-    task.title = body.title;
-    sendJson(res, 200, task);
     return;
   }
 
-  res.writeHead(200, { "content-type": "text/html" });
-  res.end(`<h2>Hello There! <h2/>`);
+  res.writeHead(404, { "content-type": "text/html" });
+  res.end(`<h2>Route Not Found<h2/>`);
 });
 
 server.listen(PORT, () => {
