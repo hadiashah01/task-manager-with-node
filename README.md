@@ -8,16 +8,16 @@ This project uses Node.js without Express, providing hands-on practice with HTTP
 
 ## Table of Contents
 
-
 1. [Features](#features)
-2. [Tech Stack](#tech-stack)
-3. [Run Locally](#run-locally)
-4. [Getting Started](#getting-started)
-5. [Project Structure](#project-structure)
-6. [How It Works](#how-it-works)
-7. [Task Structure](#task-structure)
-8. [API Documentation](#api-documentation)
-9. [Key Concepts Practiced](#key-concepts-practiced)
+2. [Screenshots](#screenshots)
+3. [Tech Stack](#tech-stack)
+4. [Run Locally](#run-locally)
+5. [Getting Started](#getting-started)
+6. [Project Structure](#project-structure)
+7. [How It Works](#how-it-works)
+8. [Task Structure](#task-structure)
+9. [API Documentation](#api-documentation)
+10. [Key Concepts Practiced](#key-concepts-practiced)
 11. [Author](#author)
 
 ## Features
@@ -30,6 +30,16 @@ This project uses Node.js without Express, providing hands-on practice with HTTP
 - Validate empty task titles.
 - Handle HTTP requests and JSON responses.
 - Dynamically update the task list using JavaScript.
+
+## Screenshots
+
+### Task Manager
+
+![Task Manager](assets/task-manager.png)
+
+### Task Manager with Delete and Update
+
+![Task Manager with Delete and Update](assets/task-manager-with-deleted-and-updated-tasks.png)
 
 ## Tech Stack
 
@@ -195,14 +205,14 @@ Tasks are currently stored in an in-memory JavaScript array.
 
 **Base URL:** `http://localhost:3000`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Serves the frontend |
-| GET | `/tasks` | Retrieves all tasks |
-| POST | `/tasks` | Creates a task |
-| POST | `/tasks/:id/done` | Marks a task as completed |
-| PUT | `/tasks/:id` | Updates a task title |
-| DELETE | `/tasks/:id` | Deletes a task |
+| Method | Endpoint          | Description               |
+| ------ | ----------------- | ------------------------- |
+| GET    | `/`               | Serves the frontend       |
+| GET    | `/tasks`          | Retrieves all tasks       |
+| POST   | `/tasks`          | Creates a task            |
+| POST   | `/tasks/:id/done` | Marks a task as completed |
+| PUT    | `/tasks/:id`      | Updates a task title      |
+| DELETE | `/tasks/:id`      | Deletes a task            |
 
 **Status Codes**
 
@@ -221,7 +231,6 @@ The frontend uses the Fetch API to send HTTP requests to the Node.js server.
 3. Backend reads and processes the request using `readBody()` and `JSON.parse()`.
 4. Backend updates the tasks array and responds using `sendJson()`.
 5. Frontend reloads the task list.
-
 
 ## Key Concepts Practiced
 
@@ -242,4 +251,3 @@ The frontend uses the Fetch API to send HTTP requests to the Node.js server.
 
 - GitHub: [@hadiashah01](https://github.com/hadiashah01)
 - Repository: [Task Manager with Node.js](https://github.com/hadiashah01/task-manager-with-node)
-
